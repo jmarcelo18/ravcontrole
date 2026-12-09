@@ -3,8 +3,14 @@ import App from '@/App';
 import LoginView from '@/components/LoginView';
 import { useSessao } from '@/lib/useSessao';
 
-/** Porta de entrada: só monta o app (e só então busca dados) com usuário autenticado. */
-export default function Root() {
+/**
+ * O login é OPCIONAL. Por padrão fica DESLIGADO (o app abre direto, como antes).
+ * Para ligar, defina VITE_EXIGIR_LOGIN=true nas variáveis de ambiente e rode a migration
+ * de supabase/opcional/ (só faça isso se tiver acesso ao painel do Supabase).
+ */
+const EXIGIR_LOGIN = import.meta.env.VITE_EXIGIR_LOGIN === 'true';
+
+function AppComLogin() {
   const { sessao, carregando, entrar, sair } = useSessao();
 
   if (carregando) {
@@ -16,4 +22,8 @@ export default function Root() {
   }
   if (!sessao) return <LoginView onEntrar={entrar} />;
   return <App usuarioEmail={sessao.user.email ?? ''} onSair={sair} />;
+}
+
+export default function Root() {
+  return EXIGIR_LOGIN ? <AppComLogin /> : <App />;
 }

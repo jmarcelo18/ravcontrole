@@ -1,4 +1,8 @@
 /*
+⚠ NÃO RODE ESTE SCRIPT sem ter acesso ao painel do Supabase e sem antes criar usuários.
+  Ele BLOQUEIA o acesso anônimo: se o app estiver sem login, ele para de funcionar.
+  Só use junto com VITE_EXIGIR_LOGIN=true.
+
 # Exige login (usuário autenticado) em todas as tabelas e no Storage
 
 ANTES: políticas `TO anon, authenticated USING (true)` → qualquer pessoa com o link do site

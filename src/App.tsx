@@ -63,8 +63,9 @@ const ABAS: { chave: AbaAtiva; rotulo: string; Icone: typeof ClipboardList }[] =
 const TAREFAS_POR_PAGINA = 25;
 
 interface AppProps {
-  usuarioEmail: string;
-  onSair: () => void;
+  /** Presentes só quando o login está ligado (VITE_EXIGIR_LOGIN=true). */
+  usuarioEmail?: string;
+  onSair?: () => void;
 }
 
 export default function App({ usuarioEmail, onSair }: AppProps) {
@@ -217,15 +218,17 @@ export default function App({ usuarioEmail, onSair }: AppProps) {
               </div>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <button
-                onClick={onSair}
-                title={`Sair (${usuarioEmail})`}
-                aria-label="Sair"
-                className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
-              >
-                <LogOut size={18} />
-                <span className="hidden md:inline">Sair</span>
-              </button>
+              {onSair && (
+                <button
+                  onClick={onSair}
+                  title={`Sair (${usuarioEmail ?? ''})`}
+                  aria-label="Sair"
+                  className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                  <LogOut size={18} />
+                  <span className="hidden md:inline">Sair</span>
+                </button>
+              )}
               {aba === 'tarefas' && (
                 <>
                   <button

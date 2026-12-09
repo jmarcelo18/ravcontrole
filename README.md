@@ -20,19 +20,23 @@ npm run dev
 | `npm test` | testes automatizados (Vitest) |
 | `npm run lint` / `npm run typecheck` | análise estática |
 
-## Banco de dados (Supabase) — ordem das migrations
-Rode os arquivos de `supabase/migrations` em ordem no **SQL Editor**. Os dois últimos são novos:
+## Banco de dados (Supabase)
+As migrations ficam em `supabase/migrations` (rodar em ordem no **SQL Editor** ao criar um banco novo).
+`..._enable_realtime.sql` é opcional: liga as atualizações em tempo real entre vários usuários.
+Sem ela o app funciona normalmente; só não atualiza sozinho quando *outra pessoa* altera algo (basta recarregar).
 
-1. `..._enable_realtime.sql` — liga as atualizações em tempo real nas tabelas.
-2. `..._require_login.sql` — **exige login** em todas as tabelas e no Storage.
+## Login (opcional, DESLIGADO por padrão)
+O app abre direto, sem login. O código de login existe, mas só liga com `VITE_EXIGIR_LOGIN=true`.
 
-### Ativando o login (importante antes de divulgar o site)
-1. Supabase → **Authentication → Users → Add user** (marque *Auto Confirm User*). Crie um usuário por pessoa.
-2. Abra o site e confirme que o login funciona.
-3. Rode `..._require_login.sql` no SQL Editor.
-4. Em **Authentication → Sign In / Providers**, desative **Allow new users to sign up**.
+> ⚠ Sem login, quem tiver o link do site consegue ler e alterar os dados. Para proteger sem mexer no banco,
+> coloque o site atrás de um controle de acesso do host (ex.: **Cloudflare Access**, grátis até 50 usuários,
+> com código por e-mail) ou não divulgue o link.
 
-Sem o passo 3, o login só esconde a tela: o banco continuaria aberto a quem tiver a chave pública.
+Para ligar o login de verdade (exige acesso ao painel do Supabase):
+1. **Authentication → Users → Add user** (marque *Auto Confirm User*) e crie os usuários.
+2. Defina `VITE_EXIGIR_LOGIN=true` no host, publique e confirme que o login funciona.
+3. Só então rode `supabase/opcional/exigir_login.sql` (bloqueia o acesso anônimo ao banco).
+4. Desative **Allow new users to sign up** em Authentication → Sign In / Providers.
 
 ## Publicar na web (Netlify, Vercel ou Cloudflare Pages)
 1. Envie o projeto para um repositório no GitHub.
@@ -46,11 +50,12 @@ Sem o passo 3, o login só esconde a tela: o banco continuaria aberto a quem tiv
 ## Estrutura
 ```
 src/
-  Root.tsx            porta de entrada (login → app)
+  Root.tsx            porta de entrada (login opcional → app)
   App.tsx             abas e tarefas
   components/         telas e modais
   lib/                serviços do Supabase, exportação de relatórios, utilitários
   types/              tipos e regras de negócio (ex.: cálculo de consumo)
   __tests__/          testes automatizados
-supabase/migrations/  esquema do banco e políticas de segurança
+supabase/migrations/  esquema do banco
+supabase/opcional/    scripts que NÃO devem rodar sem acesso ao painel (ex.: exigir login)
 ```
